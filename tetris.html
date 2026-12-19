@@ -159,11 +159,12 @@
   @keyframes sheen{to{left:130%}}
 
   /* 手环屏（1:1 复刻快应用真实界面） */
-  .bandWrap{flex:0 0 auto;position:relative;display:flex;justify-content:center}
-  .bandFloat{animation:bob 7.4s ease-in-out infinite}
+  .bandWrap{flex:0 0 auto;position:relative;display:flex;flex-direction:column;align-items:center}
+  .bandFloat{animation:bob 7.4s ease-in-out infinite;transition:filter .3s}
+  .bandFloat.playing{animation-play-state:paused}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
   .band{
-    position:relative;width:clamp(206px,25vw,250px);
+    position:relative;width:clamp(286px,30vw,330px);
     padding:12px 10px 14px;border-radius:38px;
     background:linear-gradient(165deg,#20202a,#0d0d13);
     border:1px solid rgba(255,255,255,.12);
@@ -215,6 +216,41 @@
   .sideBtn span{font-size:11px;color:#a9c4de}
   .sideBtn.exit{background:#4a2b32;border-color:#7a4650}
   .sideBtn.exit span{color:#ff9b9b}
+  .zones{position:absolute;left:0;top:0;width:336px;height:480px;pointer-events:none}
+  .zone{position:absolute;pointer-events:auto;background:rgba(0,0,0,.001);cursor:pointer}
+  .mask{
+    position:absolute;left:0;top:0;width:336px;height:480px;z-index:6;
+    background:rgba(8,12,17,.94);border-radius:26px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:opacity .25s ease,visibility .25s;
+  }
+  .mask.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .maskExit{
+    position:absolute;right:10px;top:10px;width:46px;height:22px;border-radius:11px;
+    background:#4a2b32;border:1px solid #7a4650;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .maskExit span{font-size:10px;color:#ff9b9b}
+  .maskT{font-size:22px;font-weight:700;color:#fff;letter-spacing:.04em}
+  .maskBest{font-size:11px;color:#ffd166;margin-top:6px}
+  .newBest{font-size:10px;color:#34d399;margin-top:4px;height:14px;opacity:0;transition:.3s}
+  .newBest.on{opacity:1}
+  .maskS{font-size:11px;color:#8fa3bb;margin-top:8px;text-align:center;padding:0 26px;line-height:1.7}
+  .maskBtn{
+    margin-top:14px;width:150px;height:38px;border-radius:19px;background:#12b981;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 8px 22px rgba(18,185,129,.35);transition:transform .2s;
+  }
+  .maskBtn:active{transform:scale(.96)}
+  .maskBtn span{font-size:14px;font-weight:700;color:#fff}
+  .modeBar{display:flex;gap:10px;margin-top:12px;justify-content:center}
+  .mini{
+    width:82px;height:28px;border-radius:13px;background:#24344a;border:1px solid #39566f;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.25s;
+  }
+  .mini span{font-size:11.5px;color:#9fd0ff;letter-spacing:.02em}
+  .mini.on{background:#12b981;border-color:#12b981}
+  .mini.on span{color:#fff}
   .bandGlare{
     position:absolute;inset:0;border-radius:26px;pointer-events:none;
     background:linear-gradient(118deg,rgba(255,255,255,.07) 0%,transparent 36%,transparent 66%,rgba(255,255,255,.04) 100%);
@@ -223,6 +259,7 @@
     text-align:center;margin-top:14px;font-size:11px;letter-spacing:.16em;color:#6b6f80;
   }
   /* 入场 */
+  section[id]{scroll-margin-top:92px}
   .rv{opacity:0;transform:translateY(34px);transition:opacity .95s cubic-bezier(.2,.7,.2,1),transform .95s cubic-bezier(.2,.7,.2,1)}
   .rv.in{opacity:1;transform:none}
   .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
@@ -318,6 +355,19 @@
   footer a{color:#7d8294;text-decoration:none;transition:.3s}
   footer a:hover{color:var(--cyan)}
 
+  .card{position:relative;overflow:hidden;cursor:pointer}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(139,92,255,.35);pointer-events:none;animation:rip .62s ease-out forwards}
+  @keyframes rip{to{transform:scale(2.6);opacity:0}}
+  .card:active{transform:perspective(900px) rotateX(0) translateY(-2px) scale(.985)}
+  #feat .card::after{
+    content:'试玩';position:absolute;right:12px;top:12px;
+    font-size:10px;color:#a99bff;letter-spacing:.04em;
+    border:1px solid rgba(139,92,255,.34);border-radius:999px;padding:2px 8px;
+    opacity:.55;transition:.3s;background:rgba(139,92,255,.07);
+  }
+  #feat .card:hover::after{opacity:1;background:rgba(139,92,255,.16);border-color:rgba(139,92,255,.6)}
+  .card.press{box-shadow:0 0 0 1px rgba(139,92,255,.5),0 18px 40px rgba(139,92,255,.2)}
+  .mask.flash{box-shadow:0 0 0 2px rgba(139,92,255,.55)}
   @media(prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     .rv,.card{opacity:1;transform:none}
@@ -388,19 +438,39 @@
                       <span class="sideNum" id="appUp">--</span>
                     </div>
                     <div class="sideBot">
-                      <div class="sideBtn"><span>暂停</span></div>
-                      <div class="sideBtn exit"><span>退出</span></div>
+                      <div class="sideBtn" id="btnPause"><span id="pauseTxt">暂停</span></div>
+                      <div class="sideBtn exit" id="btnExit"><span>退出</span></div>
                     </div>
                   </div>
                 </div>
+
+                <div class="zones">
+                  <div class="zone" data-act="rotate" style="left:0;top:30px;width:246px;height:96px"></div>
+                  <div class="zone" data-act="left" style="left:0;top:126px;width:123px;height:214px"></div>
+                  <div class="zone" data-act="right" style="left:123px;top:126px;width:123px;height:214px"></div>
+                  <div class="zone" data-act="drop" style="left:0;top:340px;width:246px;height:90px"></div>
+                </div>
+
+                <div class="mask" id="mask">
+                  <div class="maskExit" id="maskExit"><span>退出</span></div>
+                  <div class="maskT" id="maskT">俄罗斯方块</div>
+                  <div class="maskBest"><span>最高分 </span><span id="maskBest">0</span></div>
+                  <div class="newBest" id="newBest">新纪录！已保存</div>
+                  <div class="maskS" id="maskS">上方旋转 · 左右移动 · 下方下移</div>
+                  <div class="maskBtn" id="maskBtn"><span id="maskBtnT">开始游戏</span></div>
+                </div>
               </div>
+            </div>
               <div class="bandGlare"></div>
             </div>
           </div>
-          <div class="bandCap">界面 1:1 复刻 · 自动演示中</div>
+          <div class="bandCap">界面 1:1 复刻 · 点一下就能玩</div>
+          <div class="modeBar">
+            <div class="mini on" id="miniTap"><span>点击模式</span></div>
+            <div class="mini" id="miniSwipe"><span>滑动模式</span></div>
+          </div>
         </div>
       </div>
-    </div>
   </section>
 
   <section class="wrap">
@@ -418,12 +488,12 @@
       <p>不是把电脑版缩小，是按手环的手指动作重做的</p>
     </div>
     <div class="feats">
-      <div class="card">
+      <div class="card" data-mode="tap">
         <div class="ico">↻</div>
         <h3>点击模式</h3>
         <p>点上方旋转方块，点左半边往左、点右半边往右，点下方往下走一格。整块屏都是按键。</p>
       </div>
-      <div class="card">
+      <div class="card" data-mode="swipe">
         <div class="ico">↔</div>
         <h3>滑动模式</h3>
         <p>上滑旋转，左右滑横移一格，下滑往下。设置页顶部一条就能切，顺手哪个用哪个。</p>
@@ -449,7 +519,6 @@
         <p>破纪录自动存到本地，破表时会提示"新纪录！已保存"，退出再进还在。</p>
       </div>
     </div>
-div>
   </section>
 
   <section id="down" class="wrap">
@@ -461,7 +530,7 @@ div>
         <span class="chip"><i></i><span>Xiaomi Smart Band 9 Pro</span></span>
       </div>
       <div class="dlBtns">
-        <a class="btn primary magnet" href="tetris-2.0.0.rpk" download><span>下载 rpk（28 KB）</span></a>
+        <a class="btn primary magnet" href="俄罗斯方块-2.0.0.rpk" download="俄罗斯方块-2.0.0.rpk"><span>下载 rpk（28 KB）</span></a>
         <a class="btn ghost" href="#feat"><span>先看玩法</span></a>
       </div>
       <p class="dlNote">
@@ -621,7 +690,7 @@ div>
     });
   }
 
-  /* ================= 界面复刻：自动对局演示 ================= */
+  /* ================= 界面复刻：网页内直接玩 ================= */
   var boardEl = document.getElementById('board');
   var prevEl  = document.getElementById('prev');
   var appEl   = document.getElementById('app');
@@ -630,11 +699,19 @@ div>
   var bestEl  = document.getElementById('appBest');
   var linesEl = document.getElementById('appLines');
   var upEl    = document.getElementById('appUp');
+  var maskEl  = document.getElementById('mask');
+  var maskT   = document.getElementById('maskT');
+  var maskS   = document.getElementById('maskS');
+  var maskBtn = document.getElementById('maskBtn');
+  var maskBtnT= document.getElementById('maskBtnT');
+  var maskBest= document.getElementById('maskBest');
+  var newBestEl= document.getElementById('newBest');
+  var miniTap = document.getElementById('miniTap');
+  var miniSwipe = document.getElementById('miniSwipe');
+  var pauseTxt = document.getElementById('pauseTxt');
   if (!boardEl || !appEl) return;
 
   var COLS = 10, ROWS = 18;
-
-  /* 与快应用一致的 7 种方块配色 */
   var COLORS = {
     I: '#22d3ee', O: '#facc15', T: '#a78bfa',
     S: '#34d399', Z: '#f87171', J: '#60a5fa', L: '#fb923c'
@@ -649,6 +726,7 @@ div>
     L: [[0,0,1],[1,1,1]]
   };
   var KEYS = ['I','O','T','S','Z','J','L'];
+  var SCORE_TABLE = [0, 100, 300, 500, 800];
 
   function fitApp(){
     var scr = appEl.parentNode;
@@ -662,8 +740,7 @@ div>
     var f = document.createDocumentFragment();
     for (var i = 0; i < COLS * ROWS; i++){
       var d = document.createElement('div');
-      d.className = 'cell';
-      CELLS.push(d); f.appendChild(d);
+      d.className = 'cell'; CELLS.push(d); f.appendChild(d);
     }
     boardEl.appendChild(f);
   })();
@@ -673,8 +750,7 @@ div>
     var f = document.createDocumentFragment();
     for (var i = 0; i < 16; i++){
       var d = document.createElement('div');
-      d.className = 'pcell';
-      PCELLS.push(d); f.appendChild(d);
+      d.className = 'pcell'; PCELLS.push(d); f.appendChild(d);
     }
     prevEl.appendChild(f);
   })();
@@ -688,24 +764,16 @@ div>
     }
     return b;
   }
+  function randKey(){ return KEYS[Math.floor(Math.random() * KEYS.length)]; }
 
   var board = emptyBoard();
   var cur = null, nextKey = null;
-  var score = 0, lines = 0, level = 1, best = 0;
-  var dropAcc = 0, dropInterval = 620, lockDelay = 0, locking = false;
-
-  (function seed(){
-    for (var y = ROWS - 6; y < ROWS; y++){
-      for (var x = 0; x < COLS; x++){
-        if (Math.random() < 0.56) board[y][x] = KEYS[Math.floor(Math.random() * KEYS.length)];
-      }
-    }
-    for (var yy = 0; yy < ROWS; yy++){
-      var full = true;
-      for (var xx = 0; xx < COLS; xx++){ if (!board[yy][xx]){ full = false; break; } }
-      if (full) board[yy][Math.floor(Math.random() * COLS)] = null;
-    }
-  })();
+  var score = 0, lines = 0, level = 1;
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('tetris_best') || '0', 10) || 0; } catch(e){ best = 0; }
+  var state = 'idle';
+  var mode = 'tap';
+  var dropAcc = 0, dropInterval = 620, last = 0;
 
   function rotateM(m){
     var h = m.length, w = m[0].length, out = [];
@@ -737,106 +805,19 @@ div>
     }
   }
 
-  function bestMove(b, piece){
-    var bestMv = null;
-    var m = piece.m.map(function(r){ return r.slice(); });
-    for (var r = 0; r < 4; r++){
-      var w = m[0].length;
-      for (var px = -3; px < COLS + 3; px++){
-        if (collide(b, m, px, 0)) continue;
-        var py = 0;
-        while (!collide(b, m, px, py + 1)) py++;
-        var sim = b.map(function(row){ return row.slice(); });
-        place(sim, m, px, py, piece.k);
-        var cleared = 0;
-        for (var y = 0; y < ROWS; y++){
-          var full = true;
-          for (var x = 0; x < COLS; x++){ if (!sim[y][x]){ full = false; break; } }
-          if (full) cleared++;
-        }
-        var maxH = 0, holes = 0;
-        for (var x2 = 0; x2 < COLS; x2++){
-          var h = 0, seen = false;
-          for (var y2 = 0; y2 < ROWS; y2++){
-            if (sim[y2][x2]){ if (!seen) h = ROWS - y2; seen = true; }
-            else if (seen) holes++;
-          }
-          if (h > maxH) maxH = h;
-        }
-        var sc = cleared * 140 - maxH * 3.4 - holes * 10 - Math.abs(px + w / 2 - COLS / 2) * 0.5;
-        if (!bestMv || sc > bestMv.score) bestMv = {x: px, y: py, m: m, score: sc};
-      }
-      m = rotateM(m);
-    }
-    return bestMv;
-  }
-
-  function spawn(){
-    var k = nextKey || KEYS[Math.floor(Math.random() * KEYS.length)];
-    nextKey = KEYS[Math.floor(Math.random() * KEYS.length)];
-    var piece = {k: k, m: SHAPES[k].map(function(r){ return r.slice(); }), x: 0, y: 0};
-    var mv = bestMove(board, piece);
-    if (mv){
-      cur = {k: k, m: mv.m, x: mv.x, y: 0};
-    } else {
-      board = emptyBoard(); score = 0; lines = 0; level = 1;
-      var mv2 = bestMove(board, piece);
-      cur = {k: k, m: mv2 ? mv2.m : piece.m, x: mv2 ? mv2.x : 3, y: 0};
-    }
-    drawPrev(nextKey);
-  }
-
-  function clearFullRows(){
-    var n = 0;
-    for (var y = ROWS - 1; y >= 0; y--){
-      var full = true;
-      for (var x = 0; x < COLS; x++){ if (!board[y][x]){ full = false; break; } }
-      if (full){
-        board.splice(y, 1);
-        var row = [];
-        for (var i = 0; i < COLS; i++) row.push(null);
-        board.unshift(row);
-        n++; y++;
-      }
-    }
-    return n;
-  }
-
-  var SCORE_TABLE = [0, 100, 300, 500, 800];
-
-  function lockDown(){
-    place(board, cur.m, cur.x, cur.y, cur.k);
-    var n = clearFullRows();
-    if (n > 0){
-      score += SCORE_TABLE[Math.min(4, n)] * level;
-      lines += n;
-      var newLevel = Math.floor(lines / 8) + 1;
-      if (newLevel !== level){
-        upEl.textContent = 'Lv ' + (level + 1);
-        level = newLevel;
-        dropInterval = Math.max(180, 620 - (level - 1) * 44);
-      }
-      if (score > best){ best = score; }
-      updateHud();
-    }
-    cur = null;
-    locking = false; lockDelay = 0;
-  }
-
   function updateHud(){
     scoreEl.textContent = String(score);
     lvEl.textContent = 'Lv ' + level;
     bestEl.textContent = String(best);
     linesEl.textContent = String(lines);
+    maskBest.textContent = String(best);
   }
 
   function drawPrev(k){
-    var m = SHAPES[k];
+    var m = SHAPES[k] || SHAPES.O;
     var offX = Math.floor((4 - m[0].length) / 2);
     var offY = Math.floor((4 - m.length) / 2);
-    for (var i = 0; i < 16; i++){
-      PCELLS[i].style.background = '';
-    }
+    for (var i = 0; i < 16; i++) PCELLS[i].style.background = '';
     for (var y = 0; y < m.length; y++){
       for (var x = 0; x < m[y].length; x++){
         if (!m[y][x]) continue;
@@ -851,8 +832,7 @@ div>
       for (var x = 0; x < COLS; x++){
         var k = board[y][x];
         var el = CELLS[y * COLS + x];
-        if (!el) continue;
-        el.style.background = k ? COLORS[k] : '';
+        if (el) el.style.background = k ? COLORS[k] : '';
       }
     }
     if (cur){
@@ -868,34 +848,280 @@ div>
     }
   }
 
-  var last = 0;
+  function showMask(title, sub, btn, isNew){
+    maskT.textContent = title;
+    maskS.textContent = sub;
+    maskBtnT.textContent = btn;
+    if (isNew) newBestEl.classList.add('on'); else newBestEl.classList.remove('on');
+    maskEl.classList.remove('hide');
+  }
+  function hideMask(){ maskEl.classList.add('hide'); }
+
+  function spawn(){
+    var k = nextKey || randKey();
+    nextKey = randKey();
+    var m = SHAPES[k].map(function(r){ return r.slice(); });
+    var x = Math.floor((COLS - m[0].length) / 2);
+    if (collide(board, m, x, 0)){ gameOver(); return false; }
+    cur = {k: k, m: m, x: x, y: 0};
+    dropAcc = 0;
+    drawPrev(nextKey);
+    return true;
+  }
+
+  function clearFullRows(){
+    var n = 0;
+    for (var y = ROWS - 1; y >= 0; y--){
+      var full = true;
+      for (var x = 0; x < COLS; x++){ if (!board[y][x]){ full = false; break; } }
+      if (full){
+        board.splice(y, 1);
+        var row = [];
+        for (var i = 0; i < COLS; i++) row.push(null);
+        board.unshift(row); n++; y++;
+      }
+    }
+    return n;
+  }
+
+  function lockDown(){
+    place(board, cur.m, cur.x, cur.y, cur.k);
+    var n = clearFullRows();
+    if (n > 0){
+      score += SCORE_TABLE[Math.min(4, n)] * level;
+      lines += n;
+      var nl = Math.floor(lines / 8) + 1;
+      while (nl > level){
+        level++;
+        upEl.textContent = 'Lv ' + level;
+        dropInterval = Math.max(180, 620 - (level - 1) * 44);
+      }
+      if (score > best){ best = score; }
+    }
+    cur = null;
+    updateHud();
+    spawn();
+  }
+
+  var floatEl = document.querySelector('.bandFloat');
+  function setPlaying(on){
+    if (!floatEl) return;
+    if (on) floatEl.classList.add('playing'); else floatEl.classList.remove('playing');
+  }
+
+  function startGame(){
+    setPlaying(true);
+    board = emptyBoard();
+    score = 0; lines = 0; level = 1;
+    dropInterval = 620; dropAcc = 0;
+    upEl.textContent = '--';
+    nextKey = randKey();
+    state = 'running';
+    hideMask();
+    pauseTxt.textContent = '暂停';
+    if (!spawn()) return;
+    updateHud();
+    paint();
+  }
+
+  function gameOver(){
+    setPlaying(false);
+    state = 'over';
+    cur = null;
+    var isNew = false;
+    if (score > best){ best = score; isNew = true; }
+    try { localStorage.setItem('tetris_best', String(best)); } catch(e){}
+    updateHud();
+    paint();
+    showMask('游戏结束', '得分 ' + score + ' · 消行 ' + lines, '再来一局', isNew);
+  }
+
+  function togglePause(){
+    if (state === 'running'){
+      state = 'paused';
+      setPlaying(false);
+      pauseTxt.textContent = '继续';
+      showMask('已暂停', '点继续接着玩，分数不会丢', '继续', false);
+    } else if (state === 'paused'){
+      state = 'running';
+      setPlaying(true);
+      pauseTxt.textContent = '暂停';
+      hideMask();
+    }
+  }
+
+  function exitGame(){
+    setPlaying(false);
+    state = 'idle';
+    cur = null;
+    board = emptyBoard();
+    score = 0; lines = 0; level = 1;
+    updateHud(); paint(); drawPrev(randKey());
+    showMask('俄罗斯方块', mode === 'swipe' ? '上滑旋转 · 左右滑移动 · 下滑下移' : '上方旋转 · 左右移动 · 下方下移', '开始游戏', false);
+  }
+
+  function move(dx){
+    if (state !== 'running' || !cur) return;
+    if (!collide(board, cur.m, cur.x + dx, cur.y)){ cur.x += dx; paint(); }
+  }
+  function rotate(){
+    if (state !== 'running' || !cur) return;
+    var m = rotateM(cur.m);
+    if (!collide(board, m, cur.x, cur.y)){ cur.m = m; paint(); return; }
+    if (!collide(board, m, cur.x - 1, cur.y)){ cur.m = m; cur.x -= 1; paint(); return; }
+    if (!collide(board, m, cur.x + 1, cur.y)){ cur.m = m; cur.x += 1; paint(); }
+  }
+  function stepDown(){
+    if (state !== 'running' || !cur) return;
+    if (!collide(board, cur.m, cur.x, cur.y + 1)){ cur.y++; paint(); }
+    else { lockDown(); }
+  }
+
+  function doAct(act){
+    if (state === 'idle' || state === 'over'){ startGame(); return; }
+    if (state === 'paused'){ return; }
+    if (act === 'rotate') rotate();
+    else if (act === 'left') move(-1);
+    else if (act === 'right') move(1);
+    else if (act === 'drop') stepDown();
+  }
+
+  document.querySelectorAll('.zone').forEach(function(z){
+    z.addEventListener('click', function(e){
+      e.stopPropagation();
+      doAct(z.getAttribute('data-act'));
+    });
+  });
+
+  /* 侧栏按钮 */
+  var btnPause = document.getElementById('btnPause');
+  var btnExit = document.getElementById('btnExit');
+  if (btnPause){
+    btnPause.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (state === 'idle') return;
+      togglePause();
+    });
+  }
+  if (btnExit){
+    btnExit.addEventListener('click', function(e){
+      e.stopPropagation(); exitGame();
+    });
+  }
+  var maskExit = document.getElementById('maskExit');
+  if (maskExit) maskExit.addEventListener('click', function(e){ e.stopPropagation(); exitGame(); });
+
+  if (maskBtn){
+    maskBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (state === 'paused'){ togglePause(); }
+      else { startGame(); }
+    });
+  }
+  if (miniTap){
+    miniTap.addEventListener('click', function(e){
+      e.stopPropagation();
+      mode = 'tap';
+      miniTap.classList.add('on'); miniSwipe.classList.remove('on');
+      if (state === 'idle') maskS.textContent = '上方旋转 · 左右移动 · 下方下移';
+    });
+  }
+  if (miniSwipe){
+    miniSwipe.addEventListener('click', function(e){
+      e.stopPropagation();
+      mode = 'swipe';
+      miniSwipe.classList.add('on'); miniTap.classList.remove('on');
+      if (state === 'idle') maskS.textContent = '上滑旋转 · 左右滑移动 · 下滑下移';
+    });
+  }
+
+  /* 滑动模式：在手环屏上做手势 */
+  var tx0 = 0, ty0 = 0, tracking = false;
+  appEl.addEventListener('touchstart', function(e){
+    if (mode !== 'swipe' || state !== 'running') return;
+    var t = e.touches[0];
+    tx0 = t.clientX; ty0 = t.clientY; tracking = true;
+  }, {passive:true});
+  appEl.addEventListener('touchend', function(e){
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - tx0, dy = t.clientY - ty0;
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+    if (Math.abs(dx) > Math.abs(dy)){
+      doAct(dx > 0 ? 'right' : 'left');
+    } else {
+      doAct(dy > 0 ? 'drop' : 'rotate');
+    }
+  }, {passive:true});
+
+  /* 键盘（桌面） */
+  window.addEventListener('keydown', function(e){
+    if (state !== 'running') return;
+    if (e.key === 'ArrowLeft'){ doAct('left'); e.preventDefault(); }
+    else if (e.key === 'ArrowRight'){ doAct('right'); e.preventDefault(); }
+    else if (e.key === 'ArrowUp'){ doAct('rotate'); e.preventDefault(); }
+    else if (e.key === 'ArrowDown'){ doAct('drop'); e.preventDefault(); }
+    else if (e.key === ' '){ togglePause(); e.preventDefault(); }
+  });
+
+  /* 循环 */
   function tick(t){
     if (!last) last = t;
     var dt = Math.min(80, t - last);
     last = t;
-
-    if (!cur){ spawn(); dropAcc = 0; }
-
-    if (cur){
+    if (state === 'running' && cur){
       dropAcc += dt;
       if (dropAcc >= dropInterval){
         dropAcc = 0;
-        if (!collide(board, cur.m, cur.x, cur.y + 1)){
-          cur.y++;
-        } else {
-          lockDown();
-          if (!cur) { /* 已锁定，下一帧生成新块 */ }
-        }
+        if (!collide(board, cur.m, cur.x, cur.y + 1)) cur.y++;
+        else lockDown();
+        paint();
       }
     }
-
-    paint();
-    updateHud();
     requestAnimationFrame(tick);
   }
 
+  /* 功能卡：点一下跳到手环并开始 */
+  document.querySelectorAll('.card').forEach(function(card){
+    card.setAttribute('role', 'button');
+    card.addEventListener('click', function(){
+      var wrap = document.querySelector('.bandWrap');
+      if (wrap && wrap.scrollIntoView) wrap.scrollIntoView({behavior:'smooth', block:'center'});
+      var name = card.getAttribute('data-mode');
+      if (name === 'tap' || name === 'swipe'){
+        mode = name;
+        if (miniTap && miniSwipe){
+          miniTap.classList.toggle('on', name === 'tap');
+          miniSwipe.classList.toggle('on', name === 'swipe');
+        }
+      }
+      var r = document.createElement('span');
+      r.className = 'ripple';
+      var rc = card.getBoundingClientRect();
+      var sz = Math.max(rc.width, rc.height);
+      r.style.width = r.style.height = sz + 'px';
+      r.style.left = (rc.width / 2 - sz / 2) + 'px';
+      r.style.top = (rc.height / 2 - sz / 2) + 'px';
+      card.appendChild(r);
+      setTimeout(function(){ if (r.parentNode) r.parentNode.removeChild(r); }, 640);
+      card.classList.add('press');
+      setTimeout(function(){ card.classList.remove('press'); }, 380);
+      setTimeout(function(){
+        if (state === 'idle' || state === 'over') startGame();
+        else if (state === 'paused') togglePause();
+        if (maskEl) maskEl.classList.add('flash');
+        setTimeout(function(){ if (maskEl) maskEl.classList.remove('flash'); }, 400);
+      }, 420);
+    });
+  });
+
   fitApp();
   updateHud();
+  drawPrev(randKey());
+  paint();
+  showMask('俄罗斯方块', '上方旋转 · 左右移动 · 下方下移', '开始游戏', false);
+
   if (window.ResizeObserver){
     new ResizeObserver(fitApp).observe(appEl.parentNode);
   } else {
