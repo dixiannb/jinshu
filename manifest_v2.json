@@ -1,0 +1,48 @@
+{
+  "item": {
+    "id": "com.dixian.bandlink",
+    "restype": "quick_app",
+    "name": "锦书",
+    "description": "小米手环上面对面直连的聊天工具。两台手环靠近即可互加好友、发消息，不依赖网络也不走服务器。支持头像同步、朋友圈、群聊、表情与快捷语、好友备注和会话管理。需配合 AstroLink 模块使用。",
+    "preview": [
+      "media/1000026375.png",
+      "media/1000026374.png",
+      "media/1000026377.png"
+    ],
+    "icon": "media/1000026376.png",
+    "cover": "media/1000026379.webp",
+    "author": [
+      {
+        "name": "aaa9178",
+        "bindABAccount": true
+      }
+    ]
+  },
+  "links": [],
+  "downloads": {
+    "xmb10p": {
+      "version": "1.0.0",
+      "file_name": "downloads/锦书-v1.0.0-需搭配astrolink模块使用(1).rpk",
+      "versionCode": 334
+    },
+    "xmb9p": {
+      "version": "1.0.0",
+      "file_name": "downloads/锦书-v1.0.0-需搭配astrolink模块使用(1).rpk",
+      "versionCode": 334
+    }
+  },
+  "ext": {
+    "bundledResources": {
+      "required": [
+        {
+          "type": "resource",
+          "id": "astrolink"
+        },
+        {
+          "type": "resource",
+          "id": "canopus_manager"
+        }
+      ]
+    }
+  }
+}
