@@ -27,14 +27,34 @@
   ],
   "downloads": {
     "xmb10p": {
-      "version": "1.0.1",
-      "file_name": "downloads/锦书-v1.0.1-需搭配astrolink模块使用(3).rpk",
-      "versionCode": 335
+      "version": "1.3.0-band10pro",
+      "file_name": "downloads/com.dixian.bandlink.release.1.3.0-band10pro.rpk",
+      "versionCode": 1320
     },
     "xmb9p": {
-      "version": "1.0.1",
-      "file_name": "downloads/锦书-v1.0.1-需搭配astrolink模块使用(3).rpk",
-      "versionCode": 335
+      "version": "1.3.0-band9pro",
+      "file_name": "downloads/com.dixian.bandlink.release.1.3.0-band9pro.rpk",
+      "versionCode": 1321
+    },
+    "xmb11": {
+      "version": "1.3.0-band11",
+      "file_name": "downloads/com.dixian.bandlink.release.1.3.0-band11.rpk",
+      "versionCode": 1311
+    },
+    "xmb10": {
+      "version": "1.3.0-band10",
+      "file_name": "downloads/com.dixian.bandlink.release.1.3.0-band10.rpk",
+      "versionCode": 1310
+    },
+    "xmb10nfc": {
+      "version": "1.3.0-band10",
+      "file_name": "downloads/com.dixian.bandlink.release.1.3.0-band10.rpk",
+      "versionCode": 1310
+    },
+    "xmb11nfc": {
+      "version": "1.3.0-band11",
+      "file_name": "downloads/com.dixian.bandlink.release.1.3.0-band11.rpk",
+      "versionCode": 1311
     }
   },
   "ext": {
